@@ -1,0 +1,25 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101715"><title>Sleemo · Hypnose (elevenlabs.io)</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5%;max-width:1260px;background:#101715;color:#faf6ec;font:16px system-ui}header,section,.row,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:20px 0;border-bottom:1px solid #ffffff24;font:32px Georgia}button,select{cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;padding:9px;border-radius:22px}button:hover,select:hover{background:#ffffff14}:focus-visible{outline:2px solid #cee3b5;outline-offset:2px}header button,nav{font:15px system-ui}section{margin:4vh 0 3vh;gap:6%}aside{width:46%;aspect-ratio:1.02;background:url(forest.jpg) center/cover;border-radius:18px;position:relative;overflow:hidden}canvas{width:100%;height:100%;position:absolute}article{flex:1;min-width:0}small{color:#c4d6ae;letter-spacing:3px;font-size:12px;text-transform:uppercase}h1{font:normal clamp(36px,4.3vw,60px)/1.04 Georgia;letter-spacing:-.03em;margin:12px 0}p,footer{color:#b4bdb6;line-height:1.5}p{margin:10px 0;min-height:3em}.row{border-bottom:1px solid #ffffff25;min-height:43px}select{max-width:68%;text-align:right;color:#d4e4c4}option,optgroup{background:#17201d;color:#faf6ec}.slide{width:52%;display:flex;align-items:center;gap:10px}.slide input{flex:1;min-width:0}output{width:56px;text-align:right;font-size:13px;color:#b4bdb6;font-variant-numeric:tabular-nums}input{accent-color:#cfe4b7;cursor:pointer}.off{opacity:.4}nav{margin-top:20px;justify-content:flex-start;flex-wrap:wrap}#play,#play:hover{background:#cee3b5;color:#142118;font-weight:600;padding:15px 26px;border-radius:40px}footer{font-size:13px;font-variant-numeric:tabular-nums;padding-bottom:24px}#seek{flex:1}#import,#sounds{font-size:14px;color:#c5d5ba}
+#credit{min-height:0;margin:-12px 0 18px;font-size:12px;text-align:center}body.dark #credit{display:none}
+body.dark{background:#000;color:#979d95}body.dark aside,body.dark article>*:not(nav),body.dark header span{display:none}body.dark header{border:0}body.dark section{margin-top:40vh}body.dark nav{justify-content:center}body.dark #play{background:#1d241f;color:#8d948b}body.dark footer{opacity:.35}
+@media(max-width:780px){section{display:block;margin:18px 0}aside{width:100%;aspect-ratio:2.35;margin-bottom:18px}header{padding:12px 0;font-size:26px}h1{margin:9px 0}p{font-size:14px}nav{gap:4px}#play{padding:14px 19px}}
+</style></head><body>
+<header><span>☾  Sleemo</span><button id="dim">Nachtmodus</button></header>
+<section><aside id="bild"><canvas width="600" height="588"></canvas></aside><article>
+<small id="phase">Schlafhypnose</small><h1 id="title">Leiser werden</h1>
+<p id="info" role="status"></p>
+<div class="row"><label for="pick">Kurs</label><select id="pick"></select></div>
+<div class="row"><label for="vol">Stimme</label><span class="slide"><input id="vol" type="range" value="85"><output></output></span></div>
+<div class="row"><label for="wet" id="wetName">Regen</label><span class="slide"><input id="wet" type="range" value="50"><output></output></span></div>
+<div class="row"><label for="tone">Wechselton links / rechts</label><select id="tone"></select></div>
+<div class="row tone"><label for="tvol">Ton-Lautstärke</label><span class="slide"><input id="tvol" type="range" value="35"><output></output></span></div>
+<div class="row tone"><label for="tempo">Ton alle</label><span class="slide"><input id="tempo" type="range" min="1" max="6" step=".1" value="2"><output></output></span></div>
+<div class="row tone"><label for="tlen">Ton läuft</label><select id="tlen"><option value="halb">bis zur Hälfte, dann ausblenden</option><option value="voll">durchgehend</option></select></div>
+<div class="row"><label for="duration">Gesamtdauer</label><select id="duration"><option value="300">5 Minuten</option><option value="900">15 Minuten</option><option value="1500">25 Minuten</option><option value="1800" selected>30 Minuten</option><option value="2700">45 Minuten</option><option value="3600">60 Minuten</option></select></div>
+<nav><button id="play">▶　Starten</button><button id="stopBtn">■　Stopp</button><button id="import">＋ Aufnahme</button><button id="sounds">＋ Klänge</button><input type="file" id="soundFiles" hidden multiple accept="audio/*"><input type="file" id="file" hidden accept="audio/*"></nav>
+</article></section>
+<footer><span id="clock">00:00</span><input id="seek" aria-label="Position" type="range" value="0" max="1800" step=".1"><span id="end">30:00</span></footer><p id="credit">Stimmen: elevenlabs.io</p>
+<script src="sounds.js"></script><script src="hypnose.js"></script><script src="kurse.js"></script><script src="app.js"></script>
+</body></html>
