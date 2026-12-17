@@ -4,14 +4,14 @@ const RAIN='Nur Regen', VOICE_DELAY=3
 const tracks=new Map()                 // Name -> Blob-URL einer eigenen Aufnahme
 const kurs=()=>kurse.find(k=>k.name===pick.value)
 const geladen=new Map()
-async function voiceUrl(){              // Kursdatei erst beim Start laden, danach im Speicher behalten
- const k=kurs();if(!k)return tracks.get(pick.value)||null
- if(!geladen.has(k.datei)){const a=await fetch(k.datei);if(!a.ok)throw Error(k.datei);geladen.set(k.datei,URL.createObjectURL(await a.blob()))}
- return geladen.get(k.datei)
+async function blobUrl(f){              // Kursdatei erst beim Start laden, danach im Speicher behalten
+ if(!geladen.has(f)){const a=await fetch(f);if(!a.ok)throw Error(f);geladen.set(f,URL.createObjectURL(await a.blob()))}
+ return geladen.get(f)
 }
+async function voiceUrl(){const k=kurs();return k?blobUrl(k.datei):tracks.get(pick.value)||null}
 let ctx,bus,rainGain,rainEq,toneGain,toneSoft,voiceGain,meter,rainNode
 let active=false,version=0,offset=0,start=0,dragging=false
-let media=null,speaking=false,lineIndex=0,nextLineAt=0,utter=null,nextTone=0,side=-1,duck=0
+let bed=null,media=null,speaking=false,lineIndex=0,nextLineAt=0,utter=null,nextTone=0,side=-1,duck=0
 const total=()=>+duration.value
 const now=()=>Math.max(0,offset+(active?ctx.currentTime-start:0))
 const curve=el=>(el.value/100)**2     // Regler fühlt sich so gleichmäßig an
@@ -113,6 +113,8 @@ function tick(){
   hit(nextTone,side*.8,toneGain);side*=-1;nextTone+=toneGap(t)
  }
  if(media&&media.paused&&!media.ended&&t>=VOICE_DELAY)media.play().catch(fail)
+ if(bed&&bed.paused&&!bed.ended&&t>=VOICE_DELAY)bed.play().catch(fail)
+ if(bed&&media&&!media.paused&&!bed.paused&&Math.abs(bed.currentTime-media.currentTime)>.25)bed.currentTime=media.currentTime  // Zug bleibt synchron zur Stimme
  if(media&&kurs())$('phase').textContent=media.ended?kurs().klangName:(kurs().phasen.findLast(p=>t-VOICE_DELAY>=p[0])||kurs().phasen[0])[1]
  if(isTTS()){
   if(!speaking&&lineIndex<script.length&&t>=nextLineAt)speakLine(script[lineIndex])
@@ -127,8 +129,9 @@ function display(){if(!dragging)seek.value=now();$('clock').textContent=fmt(drag
 function halt(pos=0){
  version++;active=false;offset=pos
  if(media){media.pause();media=null}
+ if(bed){bed.pause();bed=null}
  utter=null;speaking=false;synth?.cancel()
- if(bus){const b=bus,r=rainNode;b.gain.setTargetAtTime(0,ctx.currentTime,.06);setTimeout(()=>{try{r.stop()}catch{}b.disconnect()},400);bus=null}
+ if(bus){const b=bus,r=rainNode;b.gain.setTargetAtTime(0,ctx.currentTime,.06);setTimeout(()=>{try{r?.stop()}catch{}b.disconnect()},400);bus=null}
  play.textContent=pos?'▶　Weiter':'▶　Starten';if(!pos)$('phase').textContent=kurs()?.art||(pick.value===RAIN?'Klang':'Hypnose');display()
 }
 function fail(){halt(offset);$('info').textContent='Audio konnte nicht geladen werden. Läuft die Seite über http://localhost oder GitHub Pages?'}
@@ -136,13 +139,15 @@ async function run(){
  const v=++version;play.textContent='Lädt …'
  try{
   await wake()
-  const [rain,td,url]=await Promise.all([decode(kurs()?.klang||'rain.mp3'),loadTone().catch(()=>null),voiceUrl()])
+  const b=kurs()?.begleit   // Begleitklang, der zeitgleich zur Stimme läuft (z. B. der Zug)
+  const [rain,td,url,burl]=await Promise.all([b?null:decode(kurs()?.klang||'rain.mp3'),loadTone().catch(()=>null),voiceUrl(),b?blobUrl(b):null])
   if(v!==version)return
   toneData=td;if(offset>=total())offset=0
   bus=ctx.createGain();bus.connect(ctx.destination)
   rainEq=filter('peaking',1900,.6);rainGain=ctx.createGain();rainGain.gain.value=0
-  rainNode=ctx.createBufferSource();rainNode.buffer=rain;rainNode.loop=true
-  rainNode.connect(rainEq).connect(rainGain).connect(bus);rainNode.start(0,offset%rain.duration)
+  rainEq.connect(rainGain).connect(bus);rainNode=null
+  if(rain){rainNode=ctx.createBufferSource();rainNode.buffer=rain;rainNode.loop=true;rainNode.connect(rainEq);rainNode.start(0,offset%rain.duration)}
+  if(burl){bed=new Audio(burl);ctx.createMediaElementSource(bed).connect(rainEq);if(offset>VOICE_DELAY)bed.currentTime=offset-VOICE_DELAY}
   toneGain=ctx.createGain();toneGain.gain.value=0;toneSoft=filter('lowpass',1800,.5);toneGain.connect(toneSoft).connect(bus)
   voiceGain=ctx.createGain();voiceGain.gain.value=0;voiceGain.connect(bus);meter=ctx.createAnalyser();meter.fftSize=2048
   if(url){                               // wird gestreamt, nicht komplett entpackt

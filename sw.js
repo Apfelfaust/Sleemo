@@ -1,5 +1,5 @@
 // Immer zuerst die neueste Version holen, ohne Verbindung die gespeicherte nehmen.
-const CACHE='sleemo',FILES=['./','index.html','app.js','sounds.js','hypnose.js','kurse.js','raum.jpg','wald.mp3','loslassen.mp3','manifest.json','icon.png','forest.jpg','rain.mp3','felix.mp3','audio/sleemo.mp3']
+const CACHE='sleemo',FILES=['./','index.html','app.js','sounds.js','hypnose.js','kurse.js','raum.jpg','wald.mp3','loslassen.mp3','manifest.json','icon.png','forest.jpg','rain.mp3','felix.mp3','audio/sleemo.mp3','zug.jpg','fensterplatz.mp3','zug.mp3']
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'no-cache'})).catch(()=>{})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
